@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>疼痛患者治疗后随访系统</title>
+<style>
+  :root{
+    --bg:#f4f7f9; --card:#ffffff; --ink:#1f2933; --muted:#64748b; --line:#e2e8f0;
+    --primary:#0f766e; --primary-soft:#e6f4f1; --accent:#2563eb; --warn:#b45309; --danger:#b91c1c;
+    --ok:#15803d; --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;font-size:14px}
+  header.top{background:linear-gradient(120deg,#0f766e,#155e75);color:#fff;padding:22px 28px 18px}
+  header.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.5px}
+  header.top p{margin:6px 0 0;opacity:.85;font-size:13px}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+  .seg{display:inline-flex;background:#eef2f5;border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+  .seg button.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
+  .btn:hover{border-color:var(--primary);color:var(--primary)}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.primary:hover{background:#0b5f58;color:#fff}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 10px;font-size:12px}
+  .note{max-width:1180px;margin:0 auto 10px;padding:0 18px}
+  .mode-note{display:none;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:9px 14px;border-radius:10px;font-size:13px}
+  .mode-note.show{display:block}
+  .stepper{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+  .stepper button{flex:1;min-width:112px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 8px;cursor:pointer;text-align:center;color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+  .stepper button .num{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;background:#eef2f5;margin-right:5px;font-size:12px}
+  .stepper button.active{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+  .stepper button.active .num{background:var(--primary);color:#fff}
+  .stepper button.done .num{background:var(--ok);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:17px}
+  .card h3{margin:22px 0 10px;font-size:14px;color:var(--primary);border-left:3px solid var(--primary);padding-left:9px}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  .step{display:none}
+  .step.active{display:block}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .field input[type=text],.field input[type=number],.field input[type=time],.field input[type=date],.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus{outline:2px solid var(--primary-soft);border-color:var(--primary)}
+  .q{padding:12px 0;border-bottom:1px dashed var(--line)}
+  .q:last-child{border-bottom:0}
+  .q-title{font-size:13.5px;margin-bottom:8px;font-weight:600}
+  .qnum{display:inline-block;min-width:26px;color:var(--primary);font-weight:700}
+  .opts{display:flex;flex-wrap:wrap;gap:7px}
+  .opt{position:relative;cursor:pointer}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt span{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-size:12.5px;color:var(--muted);transition:.12s}
+  .opt:hover span{border-color:var(--primary)}
+  .opt input:checked+span{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+  .scale-nrs{display:flex;gap:4px;flex-wrap:wrap}
+  .scale-nrs label{cursor:pointer}
+  .scale-nrs input{position:absolute;opacity:0}
+  .scale-nrs span{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:700;color:var(--muted)}
+  .scale-nrs input:checked+span{background:var(--danger);border-color:var(--danger);color:#fff}
+  .scale-nrs .end{display:flex;align-items:center;font-size:12px;color:var(--muted);padding:0 4px}
+  .vas-wrap{margin-top:14px;padding:14px;background:#f8fafc;border:1px solid var(--line);border-radius:12px}
+  .vas-wrap canvas{width:100%;height:64px;touch-action:none;cursor:pointer;display:block}
+  .vas-val{font-weight:700;color:var(--danger);font-size:18px}
+  .mpq-grid{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .mpq-head,.mpq-row{display:grid;grid-template-columns:1fr repeat(4,58px);align-items:center}
+  .mpq-head{background:#f1f5f9;font-size:12px;color:var(--muted);font-weight:700}
+  .mpq-head span{text-align:center;padding:8px 0}
+  .mpq-head span:first-child{text-align:left;padding-left:12px}
+  .mpq-row{border-top:1px solid var(--line);font-size:13px}
+  .mpq-row>span{padding:7px 12px}
+  .mpq-cell{display:flex;justify-content:center;cursor:pointer;padding:6px 0}
+  .mpq-cell input{position:absolute;opacity:0}
+  .mpq-cell span{width:18px;height:18px;border:1px solid #cbd5e1;border-radius:50%;background:#fff}
+  .mpq-cell input:checked+span{background:var(--primary);border-color:var(--primary);box-shadow:inset 0 0 0 3px #fff}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--primary-soft);color:var(--primary)}
+  .pill.warn{background:#fef3c7;color:var(--warn)}
+  .pill.bad{background:#fee2e2;color:var(--danger)}
+  .pill.ok{background:#dcfce7;color:var(--ok)}
+  .prog{font-size:12px;color:var(--muted);margin-left:auto}
+  .sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .report-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:#f8fafc}
+  .kpi .lab{font-size:12px;color:var(--muted)}
+  .kpi .val{font-size:24px;font-weight:800;margin-top:2px}
+  .kpi .tag{font-size:11.5px;margin-top:2px}
+  .bars{display:grid;gap:8px;margin-top:8px}
+  .bar-row{display:grid;grid-template-columns:112px 1fr 52px;align-items:center;gap:8px;font-size:12.5px}
+  .bar-track{height:9px;background:#e8edf2;border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--primary);border-radius:99px}
+  .bar-fill.low{background:var(--danger)}
+  .bar-fill.mid{background:var(--warn)}
+  .advice{border-left:4px solid var(--primary);background:var(--primary-soft);border-radius:0 10px 10px 0;padding:12px 15px;margin:8px 0;font-size:13.5px}
+  .advice.alert{border-color:var(--danger);background:#fef2f2}
+  .advice.caution{border-color:var(--warn);background:#fffbeb}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+  th{background:#f8fafc;color:var(--muted);font-weight:700}
+  .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .chartbox{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+  .chartbox h4{margin:2px 0 6px;font-size:13px}
+  .chartbox svg{width:100%;height:auto;display:block}
+  .history-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 2px;font-size:13px}
+  .history-row:last-child{border-bottom:0}
+  .empty{color:var(--muted);font-size:13px;padding:12px 0}
+  footer{max-width:1180px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:11.5px;line-height:1.8}
+  .toast{position:fixed;right:20px;bottom:20px;background:#1f2933;color:#fff;padding:10px 16px;border-radius:9px;font-size:12.5px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .nav-row{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+  /* 后台管理 */
+  #adminView{display:none}
+  #adminView.active{display:block}
+  .admin-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .admin-head h2{margin:0;font-size:20px}
+  .admin-tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .admin-tabs button{border:0;background:transparent;padding:9px 14px;cursor:pointer;color:var(--muted);font-weight:700;border-bottom:2px solid transparent}
+  .admin-tabs button.active{color:var(--primary);border-color:var(--primary)}
+  .admin-pane{display:none}.admin-pane.active{display:block}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .stat-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#f8fafc}
+  .stat-card .n{font-size:22px;font-weight:800}
+  .stat-card .l{font-size:12px;color:var(--muted)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .filters input,.filters select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;background:#fff}
+  .table-scroll{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:10px}
+  table.admin-table{min-width:1560px;width:100%;border-collapse:collapse;font-size:12px}
+  .admin-table th{position:sticky;top:0;background:#f1f5f9;z-index:2;color:#475569;font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .admin-table td{padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .admin-table input,.admin-table select{width:100%;min-width:56px;border:1px solid var(--line);border-radius:6px;padding:5px 6px;font-size:12px;background:#fff}
+  .admin-table input:focus,.admin-table select:focus{outline:2px solid var(--primary-soft);border-color:var(--primary)}
+  .row-actions{display:flex;gap:4px}
+  textarea.csv{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  .modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+  .modal-mask.show{display:flex}
+  .modal{background:#fff;border-radius:14px;max-width:780px;width:100%;max-height:85vh;overflow:auto;padding:20px}
+  @media print{
+    body{background:#fff}
+    header.top,.toolbar,.stepper,.note,.nav-row,footer,.no-print{display:none!important}
+    .wrap{max-width:none;padding:0}
+    .step{display:none!important}.step#step-report{display:block!important}
+    .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>疼痛患者治疗后随访系统</h1>
+  <p>疼痛程度 · 疼痛性质 · 睡眠质量 · 心理状态 · 生活质量　|　多时点随访记录与趋势对比</p>
+</header>
+
+<div class="note"><div class="mode-note" id="modeNote">医护代填模式：请根据患者的口述或作答代其选择，量表条目内容不变；系统将记录评估者与诊疗信息。</div></div>
+
+<div class="wrap" id="appView">
+  <div class="toolbar no-print">
+    <div class="seg" id="modeSeg">
+      <button data-mode="patient" class="active">患者自填</button>
+      <button data-mode="clinician">医护代填</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="btnDraft">清空草稿</button>
+      <button class="btn" id="btnHistory">历史记录</button>
+      <button class="btn" id="btnAdmin">后台管理</button>
+      <button class="btn primary" id="btnReport">生成随访报告</button>
+    </div>
+  </div>
+
+  <div class="stepper no-print" id="stepper"></div>
+
+  <section class="step active" id="step-basic">
+    <div class="card">
+      <div class="sec-head"><h2>1. 基本信息</h2><span class="prog" id="prog-basic"></span></div>
+      <p class="sub">患者自填时可只填写姓名（或编号）、年龄与随访日期；医护代填模式会额外显示诊疗信息。</p>
+      <div class="grid2" id="metaFields"></div>
+    </div>
+    <div class="nav-row no-print"><span></span><button class="btn primary next" data-next="pain">下一步：疼痛评估 →</button></div>
+  </section>
+
+  <section class="step" id="step-pain">
+    <div class="card">
+      <div class="sec-head"><h2>2. 疼痛评估</h2><span class="prog" id="prog-pain"></span></div>
+      <p class="sub">疼痛程度可选择 NRS、VAS 或两者均填；疼痛性质采用简式 McGill 疼痛问卷（SF-MPQ）。</p>
+      <h3>2.1 疼痛程度量表</h3>
+      <div id="instrumentWrap"></div>
+      <div id="nrsWrap" style="margin-top:12px"></div>
+      <div id="vasWrap" class="vas-wrap" style="display:none"></div>
+      <h3>2.2 疼痛性质 SF-MPQ · 疼痛分级指数 PRI</h3>
+      <p class="sub" style="margin-bottom:10px">请选择过去一周内疼痛的性质及程度（0=无，1=轻度，2=中度，3=重度）。</p>
+      <div class="mpq-grid" id="mpqSensory"></div>
+      <h3>情感项（4 条）</h3>
+      <div class="mpq-grid" id="mpqAffective"></div>
+      <h3>2.3 现有疼痛强度 PPI</h3>
+      <div id="ppiWrap"></div>
+    </div>
+    <div class="nav-row no-print"><button class="btn prev" data-prev="basic">← 上一步</button><button class="btn primary next" data-next="sleep">下一步：睡眠 PSQI →</button></div>
+  </section>
+
+  <section class="step" id="step-sleep">
+    <div class="card">
+      <div class="sec-head"><h2>3. 睡眠质量 PSQI</h2><span class="prog" id="prog-sleep"></span></div>
+      <p class="sub">匹兹堡睡眠质量指数，评估最近 1 个月的睡眠情况。共 7 个成份，总分 0～21 分，&gt;5 分提示睡眠质量存在问题。</p>
+      <div id="psqiBody"></div>
+    </div>
+    <div class="nav-row no-print"><button class="btn prev" data-prev="pain">← 上一步</button><button class="btn primary next" data-next="mood">下一步：心理 HADS →</button></div>
+  </section>
+
+  <section class="step" id="step-mood">
+    <div class="card">
+      <div class="sec-head"><h2>4. 心理状态 HADS</h2><span class="prog" id="prog-mood"></span></div>
+      <p class="sub">医院焦虑抑郁量表，评估最近 1 周的情绪。奇数条目计焦虑分（A），偶数条目计抑郁分（D），各 0～21 分。</p>
+      <div id="hadsBody"></div>
+    </div>
+    <div class="nav-row no-print"><button class="btn prev" data-prev="sleep">← 上一步</button><button class="btn primary next" data-next="qol">下一步：生活质量 SF-36 →</button></div>
+  </section>
+
+  <section class="step" id="step-qol">
+    <div class="card">
+      <div class="sec-head"><h2>5. 生活质量 SF-36</h2><span class="prog" id="prog-qol"></span></div>
+      <p class="sub">健康状况调查简表（RAND 36 题版计分）。35 个条目归入 8 个维度，均换算为 0～100 分，分数越高代表健康状况越好；第 2 题仅作健康变化参考，不计入维度分。</p>
+      <div id="sf36Body"></div>
+    </div>
+    <div class="nav-row no-print"><button class="btn prev" data-prev="mood">← 上一步</button><button class="btn primary next" data-next="report">生成报告 →</button></div>
+  </section>
+
+  <section class="step" id="step-report">
+    <div class="card">
+      <div class="sec-head"><h2>6. 随访报告</h2><span class="prog" id="prog-report"></span></div>
+      <div id="reportBody"></div>
+      <div class="nav-row no-print"><button class="btn prev" data-prev="qol">← 返回修改</button><div style="display:flex;gap:8px"><button class="btn" id="btnSave">保存本次随访</button><button class="btn" id="btnPrint">打印报告</button><button class="btn" id="btnExportExcel">导出 Excel</button><button class="btn" id="btnExport">导出 JSON</button></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap admin" id="adminView">
+  <div class="admin-head">
+    <div><h2>后台管理</h2><div class="sub">批量录入、记录管理与数据导出；与随访填写页共用本机数据。</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="btnBackApp">← 返回随访填写</button>
+      <button class="btn" id="btnTemplate">下载导入模板</button>
+      <button class="btn" id="btnExportSummary">导出汇总 Excel</button>
+      <button class="btn" id="btnExportDetail">导出明细 Excel</button>
+      <button class="btn primary" id="btnBatchSave">保存批量录入</button>
+    </div>
+  </div>
+
+  <div class="stat-grid" id="adminStats"></div>
+
+  <div class="admin-tabs" id="adminTabs">
+    <button data-pane="list" class="active">记录列表</button>
+    <button data-pane="batch">批量录入（表格）</button>
+    <button data-pane="csv">CSV 导入</button>
+  </div>
+
+  <div class="admin-pane active" id="pane-list">
+    <div class="card">
+      <div class="sec-head"><h3>随访记录</h3><span class="prog" id="listCount"></span></div>
+      <div class="filters">
+        <input type="text" id="fltSearch" placeholder="搜索编号 / 姓名 / 随访时点">
+        <select id="fltFlag"><option value="">全部状态</option><option value="pain">疼痛重度</option><option value="sleep">睡眠异常</option><option value="mood">情绪异常</option></select>
+        <select id="fltSource"><option value="">全部来源</option><option value="form">完整表单</option><option value="batch">批量录入</option></select>
+      </div>
+      <div class="table-scroll"><table class="admin-table" id="recordTable"></table></div>
+    </div>
+  </div>
+
+  <div class="admin-pane" id="pane-batch">
+    <div class="card">
+      <h3>批量表格录入</h3>
+      <p class="sub">每行代表一名患者的一次随访。带 * 为必填。此处录入的是汇总分数；若需逐条量表数据，请到“随访填写”页录入。</p>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <button class="btn sm" id="btnAddRow">+ 添加一行</button>
+        <button class="btn sm" id="btnClearRows">清空表格</button>
+        <span class="prog" id="batchCount"></span>
+      </div>
+      <div class="table-scroll"><table class="admin-table" id="batchTable"></table></div>
+    </div>
+  </div>
+
+  <div class="admin-pane" id="pane-csv">
+    <div class="card">
+      <h3>CSV / Excel 导入</h3>
+      <p class="sub">粘贴 CSV 文本或选择 .csv 文件。首行需为列名（与“下载导入模板”一致），可用中文列名或字段英文名。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <input type="file" id="csvFile" accept=".csv,text/csv">
+        <button class="btn sm" id="btnParseCsv">解析预览</button>
+        <button class="btn sm" id="btnCsvToBatch">填入批量表格</button>
+      </div>
+      <textarea class="csv" id="csvText" placeholder="患者编号,姓名,年龄,随访日期,NRS,VAS,..."></textarea>
+      <div id="csvPreview" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="recordModal"><div class="modal" id="recordModalBody"></div></div>
+
+<footer>
+  <strong>使用说明与声明：</strong>所有数据仅保存在本机浏览器（localStorage），不会上传网络。量表条目与计分参考公开版本：SF-36 采用 RAND 36-Item Health Survey 1.0 计分规则；PSQI 采用 7 成份计分；HADS 采用 Zigmond &amp; Snaith 原版奇偶条目结构；SF-MPQ 采用 Melzack 简版（15 描述词 + PPI + VAS）。HADS、SF-36 正式临床或科研使用可能需要向版权方取得授权。本工具用于随访记录与症状筛查，结果不能替代临床诊断；出现异常提示时请结合临床评估。
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- 常量定义 ---------- */
+const STEPS = ["basic","pain","sleep","mood","qol","report"];
+const STEP_LABELS = ["基本信息","疼痛评估","睡眠 PSQI","心理 HADS","生活质量 SF-36","随访报告"];
+
+const sfmpqSensory = ["跳痛","刺痛","刀割痛","锐痛","痉挛牵扯痛","绞痛（咬榨样）","烧灼痛","持续固定痛（酸痛）","胀痛","触痛","撕裂痛"];
+const sfmpqAffective = ["软弱无力（疲惫）","厌烦","害怕","受罪、惩罚感"];
+const ppiOpts = [["无痛",0],["轻度不适",1],["不适",2],["难受",3],["可怕的痛",4],["极为痛苦",5]];
+const freqOpts = [["无",0],["&lt;1 次/周",1],["1-2 次/周",2],["≥3 次/周",3]];
+const freqOptsPlain = [["无",0],["不到 1 次/周",1],["每周 1-2 次",2],["每周 3 次或以上",3]];
+
+const hadsItems = [
+  {id:1,s:"A",t:"我感到紧张（或“绷得紧紧的”）",o:[["根本没有",0],["有时",1],["多数时候",2],["几乎所有时候",3]]},
+  {id:2,s:"D",t:"我对以往感兴趣的事情仍然有兴趣",o:[["和以前一样",0],["不像以前那样多",1],["只有一点",2],["基本上没有了",3]]},
+  {id:3,s:"A",t:"我有点害怕，感觉好像有什么可怕的事情要发生",o:[["根本没有",0],["有一点，但不使我苦恼",1],["是的，但不严重",2],["非常肯定且十分严重",3]]},
+  {id:4,s:"D",t:"我能开怀大笑，并能看到事物有趣的一面",o:[["和以前一样",0],["现在不大这样了",1],["现在肯定不多了",2],["根本没有",3]]},
+  {id:5,s:"A",t:"忧虑的念头在我脑海中盘旋（心中充满烦恼）",o:[["根本没有",0],["偶尔",1],["常常",2],["大多数时间",3]]},
+  {id:6,s:"D",t:"我感到愉快",o:[["大多数时间",0],["有时",1],["并不经常",2],["根本没有",3]]},
+  {id:7,s:"A",t:"我能安闲而轻松地坐着",o:[["肯定可以",0],["经常可以",1],["并不经常",2],["根本没有",3]]},
+  {id:8,s:"D",t:"我觉得自己好像变得迟缓（动作或思维变慢）",o:[["根本没有",0],["有时",1],["经常",2],["几乎所有时候",3]]},
+  {id:9,s:"A",t:"我有一种恐惧感，就像胃里有“蝴蝶”在扑腾",o:[["根本没有",0],["有一点",1],["是的，但不严重",2],["非常强烈",3]]},
+  {id:10,s:"D",t:"我对自己的外表（仪容）失去兴趣",o:[["和以前一样关心",0],["可能不是非常关心",1],["不像我应该做到的那样关心",2],["肯定失去了兴趣",3]]},
+  {id:11,s:"A",t:"我感到坐立不安，好像必须不停地活动",o:[["根本没有",0],["并不很多",1],["不少",2],["确实非常多",3]]},
+  {id:12,s:"D",t:"我期待着愉快的事情",o:[["和以前一样",0],["并不完全是这样",1],["很少这样做",2],["几乎从来不这样做",3]]},
+  {id:13,s:"A",t:"我突然感到恐慌",o:[["根本没有",0],["并非经常",1],["时常",2],["确实很经常",3]]},
+  {id:14,s:"D",t:"我能享受一本好书或广播、电视节目",o:[["常常",0],["有时",1],["并非经常",2],["很少",3]]}
+];
+
+const f3 = [["限制很大",0],["有些限制",50],["毫无限制",100]];
+const yesNo = [["是",0],["否",100]];
+const freq6 = [["所有时间",100],["大部分时间",80],["相当多时间",60],["有些时间",40],["很少时间",20],["没有这种感觉",0]];
+const freq6Rev = [["所有时间",0],["大部分时间",20],["相当多时间",40],["有些时间",60],["很少时间",80],["没有这种感觉",100]];
+const trueFalse = [["完全正确",100],["大部分正确",75],["不知道",50],["大部分错误",25],["完全错误",0]];
+const trueFalseRev = [["完全正确",0],["大部分正确",25],["不知道",50],["大部分错误",75],["完全错误",100]];
+
+const sf36Items = [
+  {id:1,g:"总体健康状况与变化",t:"总体来讲，您的健康状况是：",o:[["极好",100],["很好",75],["好",50],["一般",25],["差",0]]},
+  {id:2,g:"总体健康状况与变化",t:"与 1 年前相比，您认为您现在的健康状况是：",o:[["比 1 年前好多了",100],["比 1 年前好一些",75],["和 1 年前差不多",50],["比 1 年前差一些",25],["比 1 年前差多了",0]]},
+  {id:3,g:"日常活动受限（生理功能）",t:"重体力活动，如跑步、举重物、参加剧烈运动",o:f3},
+  {id:4,g:"日常活动受限（生理功能）",t:"适度活动，如移动桌子、扫地、打太极拳、做简单体操",o:f3},
+  {id:5,g:"日常活动受限（生理功能）",t:"手提日用品，如买菜、购物",o:f3},
+  {id:6,g:"日常活动受限（生理功能）",t:"上几层楼梯",o:f3},
+  {id:7,g:"日常活动受限（生理功能）",t:"上一层楼梯",o:f3},
+  {id:8,g:"日常活动受限（生理功能）",t:"弯腰、跪下或俯身",o:f3},
+  {id:9,g:"日常活动受限（生理功能）",t:"步行 1500 米左右",o:f3},
+  {id:10,g:"日常活动受限（生理功能）",t:"步行几百米",o:f3},
+  {id:11,g:"日常活动受限（生理功能）",t:"步行 100 米左右",o:f3},
+  {id:12,g:"日常活动受限（生理功能）",t:"洗澡或穿衣",o:f3},
+  {id:13,g:"身体健康导致的角色受限（过去 4 周）",t:"减少了工作或其他活动的时间",o:yesNo},
+  {id:14,g:"身体健康导致的角色受限（过去 4 周）",t:"完成的工作或其他活动比希望的少",o:yesNo},
+  {id:15,g:"身体健康导致的角色受限（过去 4 周）",t:"工作或活动的种类受到限制",o:yesNo},
+  {id:16,g:"身体健康导致的角色受限（过去 4 周）",t:"完成工作或活动有困难（例如需要额外精力）",o:yesNo},
+  {id:17,g:"情绪问题导致的角色受限（过去 4 周）",t:"减少了工作或其他活动的时间",o:yesNo},
+  {id:18,g:"情绪问题导致的角色受限（过去 4 周）",t:"完成的工作或其他活动比希望的少",o:yesNo},
+  {id:19,g:"情绪问题导致的角色受限（过去 4 周）",t:"工作或活动不如往常仔细",o:yesNo},
+  {id:20,g:"社会交往与疼痛",t:"过去 4 周，身体健康或情绪问题在多大程度上妨碍了您与家人、朋友、邻居的交往？",o:[["完全没有",100],["有一点",75],["中等程度",50],["相当严重",25],["极其严重",0]]},
+  {id:21,g:"社会交往与疼痛",t:"过去 4 周，您有多重的躯体疼痛？",o:[["无",100],["极轻",80],["轻度",60],["中度",40],["重度",20],["极重",0]]},
+  {id:22,g:"社会交往与疼痛",t:"过去 4 周，疼痛在多大程度上妨碍了您的工作（包括家务）？",o:[["根本没有",100],["一点点",75],["中等程度",50],["相当程度",25],["极度妨碍",0]]},
+  {id:23,g:"过去 4 周的情绪与精力",t:"您感到精力充沛、充满活力吗？",o:freq6},
+  {id:24,g:"过去 4 周的情绪与精力",t:"您是否很紧张？",o:freq6Rev},
+  {id:25,g:"过去 4 周的情绪与精力",t:"您是否情绪低落，没有什么能使您高兴？",o:freq6Rev},
+  {id:26,g:"过去 4 周的情绪与精力",t:"您是否感到平静、安宁？",o:freq6},
+  {id:27,g:"过去 4 周的情绪与精力",t:"您是否有很多精力？",o:freq6},
+  {id:28,g:"过去 4 周的情绪与精力",t:"您是否感到沮丧、忧郁？",o:freq6Rev},
+  {id:29,g:"过去 4 周的情绪与精力",t:"您是否感到精疲力竭？",o:freq6Rev},
+  {id:30,g:"过去 4 周的情绪与精力",t:"您是否感到快乐？",o:freq6},
+  {id:31,g:"过去 4 周的情绪与精力",t:"您是否感到疲劳？",o:freq6Rev},
+  {id:32,g:"社会活动频率",t:"过去 4 周，您有多少时候因身体健康或情绪问题影响社交活动（如访友）？",o:[["所有时间",0],["大部分时间",25],["有些时间",50],["很少时间",75],["没有这种感觉",100]]},
+  {id:33,g:"对健康的看法",t:"我好像比别人更容易生病",o:trueFalseRev},
+  {id:34,g:"对健康的看法",t:"我和我认识的人一样健康",o:trueFalse},
+  {id:35,g:"对健康的看法",t:"我认为自己的健康状况在变坏",o:trueFalseRev},
+  {id:36,g:"对健康的看法",t:"我的健康状况非常好",o:trueFalse}
+];
+const sf36Scales = {
+  "PF 生理功能":[3,4,5,6,7,8,9,10,11,12],
+  "RP 生理职能":[13,14,15,16],
+  "BP 躯体疼痛":[21,22],
+  "GH 总体健康":[1,33,34,35,36],
+  "VT 活力":[23,27,29,31],
+  "SF 社会功能":[20,32],
+  "RE 情感职能":[17,18,19],
+  "MH 精神健康":[24,25,26,28,30]
+};
+
+/* ---------- 状态 ---------- */
+const DRAFT_KEY = "pain_followup_draft_v1";
+const REC_KEY = "pain_followup_records_v1";
+let state = freshState();
+let currentStep = "basic";
+
+function freshState(){
+  return {mode:"patient",painInstrument:"NRS",nrs:null,vas:0,sfmpq:{},ppi:null,psqi:{},hads:{},sf36:{},meta:{}};
+}
+function normalizeMeta(){
+  const m=state.meta||(state.meta={});
+  if(!m.disease&&m.diagnosis)m.disease=m.diagnosis;
+  if(!m.treatmentDate&&m.treatmentTime)m.treatmentDate=m.treatmentTime;
+}
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1800);
+}
+function autosave(){
+  localStorage.setItem(DRAFT_KEY,JSON.stringify(state));
+  updateProgress();
+}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+/* ---------- 通用控件 ---------- */
+function optsHTML(name,opts,current){
+  return '<div class="opts">'+opts.map(([lab,val])=>
+    '<label class="opt"><input type="radio" name="'+name+'" value="'+val+'" '+(current===val?"checked":"")+'><span>'+lab+'</span></label>'
+  ).join("")+'</div>';
+}
+function mpqGrid(items,prefix){
+  let h='<div class="mpq-head"><span>疼痛描述词</span><span>无</span><span>轻</span><span>中</span><span>重</span></div>';
+  items.forEach((t,i)=>{
+    const key=prefix+i;
+    h+='<div class="mpq-row"><span>'+esc(t)+'</span>'+[0,1,2,3].map(v=>
+      '<label class="mpq-cell"><input type="radio" name="mpq_'+key+'" value="'+v+'" '+(state.sfmpq[key]===v?"checked":"")+'><span></span></label>'
+    ).join("")+'</div>';
+  });
+  return h+'</div>';
+}
+
+/* ---------- 构建界面 ---------- */
+function buildUI(){
+  // stepper
+  document.getElementById("stepper").innerHTML = STEPS.map((s,i)=>
+    '<button data-step="'+s+'"><span class="num">'+(i+1)+'</span>'+STEP_LABELS[i]+'</button>'
+  ).join("");
+
+  // meta
+  const baseFields = [
+    ["name","姓名 / 代号","text"],
+    ["sex","性别","select",["未填写","男","女","其他"]],
+    ["age","年龄","number"],
+    ["visitDate","随访日期","date"],
+    ["point","随访时点（如治疗后1周/1月/3月）","text"],
+    ["disease","疾病名称","text"],
+    ["side","侧别","select",["未填写","左侧","右侧","双侧","中线/中央","不适用"]],
+    ["segment","累及神经节段（选填）","text"],
+    ["treatment","治疗名称","text"],
+    ["treatmentDate","治疗时间（日期）","date"]
+  ];
+  const clinFields = [
+    ["patientId","患者编号","text"],["evaluator","评估者","text"]
+  ];
+  function metaControl(k,l,t,opts,clin){
+    const id="meta_"+k,val=state.meta[k]!=null?state.meta[k]:"";
+    const ctl=t==="select"
+      ? '<select name="'+id+'">'+opts.map(o=>'<option value="'+esc(o)+'" '+(val===o?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select>'
+      : '<input type="'+t+'" name="'+id+'" value="'+esc(val)+'">';
+    return '<div class="field'+(clin?" clin-only":"")+'" '+(clin?'style="display:none"':'')+'><label>'+l+'</label>'+ctl+'</div>';
+  }
+  let mh=baseFields.map(f=>metaControl(f[0],f[1],f[2],f[3],false)).join("");
+  mh+=clinFields.map(f=>metaControl(f[0],f[1],f[2],f[3],true)).join("");
+  document.getElementById("metaFields").innerHTML=mh;
+
+  // instrument
+  document.getElementById("instrumentWrap").innerHTML =
+    '<div class="q-title">本次随访采用的疼痛程度量表</div>'+
+    optsHTML("painInstrument",[["NRS 数字评分",'NRS'],["VAS 视觉模拟",'VAS'],["两者均填",'BOTH']],state.painInstrument);
+  document.getElementById("nrsWrap").innerHTML =
+    '<div class="q-title">NRS 数字评分法（0=无痛，10=最剧烈疼痛）</div><div class="scale-nrs"><span class="end">无痛</span>'+
+    Array.from({length:11},(_,i)=>'<label><input type="radio" name="nrs" value="'+i+'" '+(state.nrs===i?"checked":"")+'><span>'+i+'</span></label>').join("")+
+    '<span class="end">剧痛</span></div>';
+  document.getElementById("vasWrap").innerHTML =
+    '<div class="q-title">VAS 视觉模拟评分（拖动/点击标尺，0～100）</div><canvas id="vasCanvas" width="600" height="64"></canvas><div style="margin-top:6px;color:var(--muted)">当前评分：<span class="vas-val" id="vasVal">'+state.vas+'</span> / 100</div>';
+
+  document.getElementById("mpqSensory").innerHTML=mpqGrid(sfmpqSensory,"s");
+  document.getElementById("mpqAffective").innerHTML=mpqGrid(sfmpqAffective,"a");
+  document.getElementById("ppiWrap").innerHTML=optsHTML("ppi",ppiOpts,state.ppi);
+
+  // PSQI
+  let ph="";
+  const timeQ=(num,label,name)=>'<div class="q"><div class="q-title"><span class="qnum">'+num+'</span>'+label+'</div><input type="time" name="psqi_'+name+'" value="'+esc(state.psqi[name]!=null?state.psqi[name]:"")+'" style="width:150px;border:1px solid var(--line);border-radius:8px;padding:7px 9px"></div>';
+  const numQ=(num,label,name,unit)=>'<div class="q"><div class="q-title"><span class="qnum">'+num+'</span>'+label+'</div><input type="number" step="0.5" min="0" name="psqi_'+name+'" value="'+esc(state.psqi[name]!=null?state.psqi[name]:"")+'" style="width:150px;border:1px solid var(--line);border-radius:8px;padding:7px 9px"> <span style="color:var(--muted)">'+unit+'</span></div>';
+  ph+=timeQ(1,"近 1 个月，晚上通常几点上床睡觉？","t1");
+  ph+=numQ(2,"近 1 个月，从上床到入睡通常需要多长时间？","lat","分钟");
+  ph+=timeQ(3,"近 1 个月，通常早上几点起床？","t3");
+  ph+=numQ(4,"近 1 个月，每夜通常实际睡眠几小时（不等于卧床时间）？","dur","小时");
+  ph+='<h3>5. 近 1 个月，因下列情况影响睡眠而烦恼的频率</h3>';
+  const distLabels=["a. 入睡困难（30 分钟内不能入睡）","b. 夜间易醒或早醒","c. 夜间去厕所","d. 呼吸不畅","e. 咳嗽或鼾声高","f. 感觉冷","g. 感觉热","h. 做噩梦","i. 疼痛不适","j. 其他影响睡眠的事情"];
+  distLabels.forEach((l,i)=>{
+    const k="5"+l.charAt(0);
+    ph+='<div class="q"><div class="q-title">'+l+'</div>'+optsHTML("psqi_"+k,freqOpts,state.psqi[k]!=null?+state.psqi[k]:null)+'</div>';
+  });
+  ph+='<div class="q"><div class="q-title"><span class="qnum">6</span>近 1 个月，总的来说，您认为自己的睡眠质量：</div>'+optsHTML("psqi_6",[["很好",0],["较好",1],["较差",2],["很差",3]],state.psqi["6"]!=null?+state.psqi["6"]:null)+'</div>';
+  ph+='<div class="q"><div class="q-title"><span class="qnum">7</span>近 1 个月，您使用药物催眠的情况：</div>'+optsHTML("psqi_7",freqOptsPlain,state.psqi["7"]!=null?+state.psqi["7"]:null)+'</div>';
+  ph+='<div class="q"><div class="q-title"><span class="qnum">8</span>近 1 个月，您常感到困倦吗？</div>'+optsHTML("psqi_8",freqOptsPlain,state.psqi["8"]!=null?+state.psqi["8"]:null)+'</div>';
+  ph+='<div class="q"><div class="q-title"><span class="qnum">9</span>近 1 个月，您做事情的精力不足吗？</div>'+optsHTML("psqi_9",[["没有",0],["偶尔有",1],["有时有",2],["经常有",3]],state.psqi["9"]!=null?+state.psqi["9"]:null)+'</div>';
+  ph+='<div class="q"><div class="q-title"><span class="qnum">10</span>近 1 个月，您的睡眠是否受到同住者/配偶的影响？（仅供参考，不计分）</div>'+optsHTML("psqi_10",freqOptsPlain,state.psqi["10"]!=null?+state.psqi["10"]:null)+'</div>';
+  document.getElementById("psqiBody").innerHTML=ph;
+
+  // HADS
+  document.getElementById("hadsBody").innerHTML=hadsItems.map(it=>
+    '<div class="q"><div class="q-title"><span class="qnum">'+it.id+'</span>'+esc(it.t)+' <span class="pill">'+(it.s==="A"?"焦虑":"抑郁")+'</span></div>'+
+    optsHTML("hads_"+it.id,it.o,state.hads[it.id]!=null?+state.hads[it.id]:null)+'</div>'
+  ).join("");
+
+  // SF-36
+  let sh="",lastG="";
+  sf36Items.forEach(it=>{
+    if(it.g!==lastG){sh+='<h3>'+it.g+'</h3>';lastG=it.g;}
+    sh+='<div class="q"><div class="q-title"><span class="qnum">'+it.id+'</span>'+esc(it.t)+(it.id===2?' <span class="pill">不计分</span>':'')+'</div>'+
+      optsHTML("sf36_"+it.id,it.o,state.sf36[it.id]!=null?+state.sf36[it.id]:null)+'</div>';
+  });
+  document.getElementById("sf36Body").innerHTML=sh;
+
+  setupMode();
+  setupVAS();
+  updateProgress();
+}
+function setupMode(){
+  const on=state.mode==="clinician";
+  document.querySelectorAll(".clin-only").forEach(el=>el.style.display=on?"":"none");
+  document.getElementById("modeNote").classList.toggle("show",on);
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("active",b.dataset.mode===state.mode));
+}
+function setupVAS(){
+  const c=document.getElementById("vasCanvas"); if(!c) return;
+  const ctx=c.getContext("2d");
+  function draw(){
+    const W=c.width,H=c.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle="#94a3b8";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,32);ctx.lineTo(W-20,32);ctx.stroke();
+    ctx.fillStyle="#64748b";ctx.font="12px sans-serif";ctx.textAlign="center";
+    for(let i=0;i<=10;i++){const x=20+(W-40)*i/10;ctx.beginPath();ctx.moveTo(x,26);ctx.lineTo(x,38);ctx.stroke();ctx.fillText(String(i*10),x,54);}
+    const x=20+(W-40)*state.vas/100;
+    ctx.fillStyle="#b91c1c";ctx.beginPath();ctx.moveTo(x,14);ctx.lineTo(x-7,4);ctx.lineTo(x+7,4);ctx.closePath();ctx.fill();
+    ctx.fillRect(x-1.5,14,3,36);
+  }
+  function fromEvent(e){
+    const r=c.getBoundingClientRect();let p=(e.clientX-r.left)/r.width;
+    p=Math.max(0,Math.min(1,(p*r.width-20)/(r.width-40)));
+    state.vas=Math.round(p*100);
+    document.getElementById("vasVal").textContent=state.vas;
+    draw();autosave();
+  }
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);fromEvent(e);};
+  c.onpointermove=e=>{if(e.buttons)fromEvent(e);};
+  draw();
+}
+function togglePain(){
+  const v=state.painInstrument;
+  document.getElementById("nrsWrap").style.display=(v==="NRS"||v==="BOTH")?"":"none";
+  document.getElementById("vasWrap").style.display=(v==="VAS"||v==="BOTH")?"":"block";
+  if(v==="VAS"||v==="BOTH")setupVAS();
+}
+
+/* ---------- 完整性 ---------- */
+function completeness(){
+  const c={};
+  c.basic=["name","age","visitDate"].filter(k=>state.meta[k]!=null&&state.meta[k]!=="").length+"/3";
+  const mpqTotal=sfmpqSensory.length+sfmpqAffective.length;
+  c.pain=((state.nrs!=null?1:0)+Object.keys(state.sfmpq).length+(state.ppi!=null?1:0))+"/"+(mpqTotal+2);
+  const p=state.psqi;
+  const need=["t1","lat","t3","dur","5a","5b","5c","5d","5e","5f","5g","5h","5i","5j","6","7","8","9"];
+  c.sleep=need.filter(k=>p[k]!=null&&p[k]!=="").length+"/"+need.length;
+  c.mood=Object.keys(state.hads).length+"/14";
+  c.qol=sf36Items.filter(i=>i.id!==2&&state.sf36[i.id]!=null).length+"/35";
+  return c;
+}
+function updateProgress(){
+  const c=completeness();
+  ["basic","pain","sleep","mood","qol"].forEach(k=>{
+    const el=document.getElementById("prog-"+k); if(el)el.textContent="已完成 "+c[k];
+  });
+  const rep=document.getElementById("prog-report");if(rep)rep.textContent="共 "+((JSON.parse(localStorage.getItem(REC_KEY)||"[]")).length)+" 条历史记录";
+  document.querySelectorAll("#stepper button").forEach(b=>{
+    const k=b.dataset.step,idx=STEPS.indexOf(k);
+    b.classList.toggle("active",k===currentStep);
+    b.classList.toggle("done",k!==currentStep&&idx<STEPS.indexOf(currentStep)&&["basic","pain","sleep","mood","qol"].includes(k));
+  });
+}
+function go(step){
+  currentStep=step;
+  document.querySelectorAll(".step").forEach(s=>s.classList.toggle("active",s.id==="step-"+step));
+  if(step==="report")renderReport();
+  updateProgress();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- 计分 ---------- */
+function sum(a){return a.reduce((x,y)=>x+y,0);}
+function avg(a){const v=a.filter(x=>x!=null&&!isNaN(x));return v.length?Math.round(sum(v)/v.length*10)/10:null;}
+function calcPSQI(){
+  const p=state.psqi;
+  const latp=parseFloat(p.lat);
+  const c2a=isNaN(latp)?null:(latp<=15?0:latp<=30?1:latp<=60?2:3);
+  const c2b=p["5a"]!=null?+p["5a"]:null;
+  let c2=null;
+  if(c2a!=null&&c2b!=null){const s=c2a+c2b;c2=s===0?0:s<=2?1:s<=4?2:3;}
+  const c1=p["6"]!=null?+p["6"]:null;
+  const dur=parseFloat(p.dur);
+  const c3=isNaN(dur)?null:(dur>7?0:dur>=6?1:dur>=5?2:3);
+  let c4=null,eff=null;
+  if(p.t1&&p.t3&&!isNaN(dur)){
+    const a=p.t1.split(":").map(Number),b=p.t3.split(":").map(Number);
+    let bed=(b[0]*60+b[1])-(a[0]*60+a[1]);if(bed<=0)bed+=1440;
+    if(bed>0){eff=Math.round(dur*60/bed*1000)/10;c4=eff>85?0:eff>=75?1:eff>=65?2:3;}
+  }
+  let dist=0,hd=false;
+  ["5b","5c","5d","5e","5f","5g","5h","5i","5j"].forEach(k=>{if(p[k]!=null){dist+=+p[k];hd=true;}});
+  const c5=hd?(dist===0?0:dist<=9?1:dist<=18?2:3):null;
+  const c6=p["7"]!=null?+p["7"]:null;
+  let day=0,hy=false;
+  ["8","9"].forEach(k=>{if(p[k]!=null){day+=+p[k];hy=true;}});
+  const c7=hy?(day===0?0:day<=2?1:day<=4?2:3):null;
+  const comps=[c1,c2,c3,c4,c5,c6,c7];
+  const total=comps.every(v=>v!=null)?sum(comps):null;
+  return {comps,total,eff};
+}
+function calcScores(){
+  const sens=sfmpqSensory.map((_,i)=>+(state.sfmpq["s"+i]||0));
+  const aff=sfmpqAffective.map((_,i)=>+(state.sfmpq["a"+i]||0));
+  const hA=sum(hadsItems.filter(i=>i.s==="A").map(i=>+(state.hads[i.id]||0)));
+  const hD=sum(hadsItems.filter(i=>i.s==="D").map(i=>+(state.hads[i.id]||0)));
+  const sf={};
+  Object.entries(sf36Scales).forEach(([k,ids])=>{sf[k]=avg(ids.map(id=>state.sf36[id]));});
+  const pcs=avg([sf["PF 生理功能"],sf["RP 生理职能"],sf["BP 躯体疼痛"],sf["GH 总体健康"]]);
+  const mcs=avg([sf["VT 活力"],sf["SF 社会功能"],sf["RE 情感职能"],sf["MH 精神健康"]]);
+  return {
+    nrs:state.nrs,vas:state.vas,painInstrument:state.painInstrument,
+    sensory:sum(sens),affective:sum(aff),pri:sum(sens)+sum(aff),ppi:state.ppi,
+    psqi:calcPSQI(),hadsA:hA,hadsD:hD,sf36:sf,pcs,mcs
+  };
+}
+function painLabel(v,max){
+  if(v==null)return["未完成",""];
+  if(max===10){if(v===0)return["无痛","ok"];if(v<=3)return["轻度疼痛","ok"];if(v<=6)return["中度疼痛","warn"];return["重度疼痛","bad"];}
+  const x=v/10;
+  if(v===0)return["无痛","ok"];if(x<=3)return["轻度疼痛","ok"];if(x<=6)return["中度疼痛","warn"];return["重度疼痛","bad"];
+}
+function hadsLabel(v){return v<8?["正常范围","ok"]:v<=10?["临界/轻度，建议关注","warn"]:["异常，建议专科评估","bad"];}
+function sf36Label(v){return v==null?["未填写",""]:v>=70?["较好","ok"]:v>=50?["一般","warn"]:["较差","bad"];}
+
+/* ---------- 图表 ---------- */
+function lineChart(vals,max,color,title){
+  const W=280,H=130,P=24;
+  const pts=vals.map((v,i)=>{
+    const x=P+(W-2*P)*(vals.length===1?0.5:i/(vals.length-1));
+    const y=H-P-(H-2*P)*(v/max);
+    return [x,y];
+  });
+  let polyline=pts.map(p=>p.join(",")).join(" ");
+  let circles=pts.map(p=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" fill="'+color+'"/>').join("");
+  let labels=vals.map((v,i)=>'<text x="'+pts[i][0].toFixed(1)+'" y="'+(H-6)+'" font-size="9" text-anchor="middle" fill="#64748b">'+esc(v)+'</text>').join("");
+  return '<div class="chartbox"><h4>'+title+'</h4><svg viewBox="0 0 '+W+' '+H+'">'+
+    '<line x1="'+P+'" y1="'+(H-P)+'" x2="'+(W-P)+'" y2="'+(H-P)+'" stroke="#cbd5e1"/>'+
+    '<line x1="'+P+'" y1="'+P+'" x2="'+P+'" y2="'+(H-P)+'" stroke="#cbd5e1"/>'+
+    '<polyline points="'+polyline+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>'+circles+labels+'</svg></div>';
+}
+function radarChart(cur,prev){
+  const keys=Object.keys(sf36Scales),n=keys.length,cx=150,cy=125,R=92;
+  function poly(data){
+    return data.map((v,i)=>{
+      const ang=-Math.PI/2+2*Math.PI*i/n,r=R*(v==null?0:v/100);
+      return (cx+r*Math.cos(ang)).toFixed(1)+","+(cy+r*Math.sin(ang)).toFixed(1);
+    }).join(" ");
+  }
+  let axes="",labs="";
+  keys.forEach((k,i)=>{
+    const ang=-Math.PI/2+2*Math.PI*i/n;
+    axes+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(ang)).toFixed(1)+'" y2="'+(cy+R*Math.sin(ang)).toFixed(1)+'" stroke="#e2e8f0"/>';
+    const lx=cx+(R+18)*Math.cos(ang),ly=cy+(R+18)*Math.sin(ang);
+    labs+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="9" text-anchor="middle" fill="#64748b">'+k.split(" ")[0]+'</text>';
+  });
+  let html='<div class="chartbox"><h4>SF-36 八维雷达图（红=本次，蓝=上次）</h4><svg viewBox="0 0 300 250">'+axes;
+  if(prev)html+='<polygon points="'+poly(prev)+'" fill="rgba(37,99,235,.12)" stroke="#2563eb" stroke-width="2"/>';
+  html+='<polygon points="'+poly(cur)+'" fill="rgba(185,28,28,.12)" stroke="#b91c1c" stroke-width="2"/>'+labs+'</svg></div>';
+  return html;
+}
+
+/* ---------- 报告 ---------- */
+function renderReport(){
+  const s=calcScores(),c=completeness();
+  const m=state.meta;
+  const infoBits=[m.sex&&m.sex!=="未填写"?esc(m.sex):"",m.age?esc(m.age)+" 岁":"",m.disease?"疾病："+esc(m.disease):"",m.side&&m.side!=="未填写"?"侧别："+esc(m.side):"",m.segment?"节段："+esc(m.segment):"",m.treatment?"治疗："+esc(m.treatment):"",m.treatmentDate?"治疗时间："+esc(m.treatmentDate):"",m.point?esc(m.point):"","随访日期："+esc(m.visitDate||"未填写")].filter(Boolean);
+  let h='<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div><strong>'+esc(m.name||"未填写姓名")+'</strong>　'+infoBits.join("　")+'</div><div style="color:var(--muted)">'+(state.mode==="clinician"?"医护代填 / 评估者："+esc(m.evaluator||"未填写"):"患者自填")+'　生成时间：'+new Date().toLocaleString("zh-CN")+'</div></div>';
+
+  const painVals=[];
+  if(state.painInstrument!=="VAS"&&s.nrs!=null)painVals.push(["NRS",s.nrs,"/10"]);
+  if(state.painInstrument!=="NRS"||state.painInstrument==="BOTH")painVals.push(["VAS",s.vas,"/100"]);
+  h+='<div class="report-hero">';
+  painVals.forEach(([lab,v,unit])=>{
+    const pl=painLabel(v,unit==="/10"?10:100);
+    h+='<div class="kpi"><div class="lab">疼痛程度 '+lab+'</div><div class="val">'+v+'<span style="font-size:13px">'+unit+'</span></div><div class="tag"><span class="pill '+pl[1]+'">'+pl[0]+'</span></div></div>';
+  });
+  const pp=painLabel(s.ppi,10);
+  h+='<div class="kpi"><div class="lab">现有疼痛强度 PPI</div><div class="val">'+(s.ppi==null?"—":s.ppi)+'<span style="font-size:13px">/5</span></div><div class="tag"><span class="pill '+(s.ppi==null?"":s.ppi>=4?"bad":s.ppi>=2?"warn":"ok")+'">'+(s.ppi==null?"未完成":s.ppi>=4?"重度":s.ppi>=2?"中度":"轻度")+'</span></div></div>';
+  h+='<div class="kpi"><div class="lab">SF-MPQ 疼痛分级指数</div><div class="val" style="font-size:19px">'+s.pri+'<span style="font-size:12px">/45</span></div><div class="tag">感觉 '+s.sensory+'/33 · 情感 '+s.affective+'/12</div></div>';
+  h+='<div class="kpi"><div class="lab">PSQI 睡眠质量总分</div><div class="val">'+(s.psqi.total==null?"—":s.psqi.total)+'<span style="font-size:13px">/21</span></div><div class="tag"><span class="pill '+(s.psqi.total==null?"":s.psqi.total>5?"bad":"ok")+'">'+(s.psqi.total==null?"未完成":s.psqi.total>5?"睡眠质量差":"睡眠质量尚可")+'</span></div></div>';
+  h+='<div class="kpi"><div class="lab">HADS 焦虑 / 抑郁</div><div class="val" style="font-size:19px">'+s.hadsA+' / '+s.hadsD+'</div><div class="tag">各 0～21 分</div></div>';
+  h+='<div class="kpi"><div class="lab">SF-36 简化汇总分</div><div class="val" style="font-size:19px">'+(s.pcs==null?"—":s.pcs)+' / '+(s.mcs==null?"—":s.mcs)+'</div><div class="tag">PCS 躯体 / MCS 心理</div></div>';
+  h+='</div>';
+
+  // 完整性提示
+  const miss=[];
+  if(c.pain.split("/")[0]!==c.pain.split("/")[1])miss.push("疼痛评估 "+c.pain);
+  if(c.sleep.split("/")[0]!==c.sleep.split("/")[1])miss.push("睡眠 PSQI "+c.sleep);
+  if(c.mood.split("/")[0]!==c.mood.split("/")[1])miss.push("心理 HADS "+c.mood);
+  if(c.qol.split("/")[0]!==c.qol.split("/")[1])miss.push("生活质量 SF-36 "+c.qol);
+  if(miss.length)h+='<div class="advice caution"><strong>数据完整性提示：</strong>'+miss.join("；")+'。缺失条目未参与计分，结果仅供参考，建议补齐后重新生成报告。</div>';
+
+  // 分维度详情
+  h+='<h3>各维度明细</h3>';
+  h+='<div class="grid2">';
+  const compNames=["主观睡眠质量","入睡时间","睡眠时间","睡眠效率","睡眠障碍","催眠药物","日间功能障碍"];
+  h+='<div><strong>PSQI 七成份（各 0～3）</strong><div class="bars">';
+  s.psqi.comps.forEach((v,i)=>{
+    h+='<div class="bar-row"><span>'+compNames[i]+'</span><div class="bar-track"><div class="bar-fill '+(v>=2?"low":v===1?"mid":"")+'" style="width:'+((v==null?0:v)/3*100)+'%"></div></div><span>'+(v==null?"—":v)+'</span></div>';
+  });
+  h+='</div>'+(s.psqi.eff!=null?'<div style="font-size:12px;color:var(--muted);margin-top:6px">睡眠效率约 '+s.psqi.eff+'%</div>':'')+'</div>';
+  h+='<div><strong>SF-36 八维度（0～100）</strong><div class="bars">';
+  Object.entries(s.sf36).forEach(([k,v])=>{
+    const l=sf36Label(v);
+    h+='<div class="bar-row"><span>'+k+'</span><div class="bar-track"><div class="bar-fill '+(v==null?"":v<50?"low":v<70?"mid":"")+'" style="width:'+(v==null?0:v)+'%"></div></div><span>'+(v==null?"—":v)+'</span></div>';
+  });
+  h+='</div></div></div>';
+
+  // 建议
+  h+='<h3>随访解读与建议</h3>';
+  const adv=[];
+  const pv=s.painInstrument==="VAS"?s.vas/10:s.nrs;
+  if(pv!=null&&pv>=7)adv.push(["alert","疼痛程度为重度（"+pv+(s.painInstrument==="VAS"?"/10 换算":"/10")+"），提示当前镇痛方案效果不佳，建议尽快复诊评估用药与病因。"]);
+  else if(pv!=null&&pv>=4)adv.push(["caution","疼痛为中度，建议继续治疗并按计划复评；必要时调整镇痛方案。"]);
+  else if(pv!=null)adv.push(["","疼痛控制总体尚可，继续当前治疗方案与定期随访。"]);
+  if(s.ppi>=4)adv.push(["alert","现有疼痛强度（PPI）提示“可怕的痛/极为痛苦”，需重点关注。"]);
+  if(s.psqi.total!=null&&s.psqi.total>5)adv.push(["caution","PSQI 总分 "+s.psqi.total+"（&gt;5），存在睡眠质量问题；疼痛与睡眠常相互影响，建议评估疼痛夜间控制及睡眠卫生。"]);
+  if(s.hadsA>=8)adv.push(["caution","HADS 焦虑分 "+s.hadsA+"（≥8），焦虑筛查阳性，建议心理科或心理咨询进一步评估。"]);
+  if(s.hadsD>=8)adv.push(["caution","HADS 抑郁分 "+s.hadsD+"（≥8），抑郁筛查阳性，建议心理科或心理咨询进一步评估。"]);
+  if(s.sf36["BP 躯体疼痛"]!=null&&s.sf36["BP 躯体疼痛"]<50)adv.push(["caution","SF-36 躯体疼痛维度得分较低（"+s.sf36["BP 躯体疼痛"]+"），疼痛对日常生活影响较明显。"]);
+  if(!adv.length)adv.push(["","目前各量表未见明显异常信号，继续按计划随访。"]);
+  adv.forEach(([cls,txt])=>{h+='<div class="advice '+cls+'">'+txt+'</div>';});
+  h+='<div style="font-size:12px;color:var(--muted);margin-top:8px">说明：以上为基于量表的筛查性提示，不能替代医生诊断；PCS/MCS 为简化平均值，非常模转换分。</div>';
+
+  // 历史趋势
+  const recs=JSON.parse(localStorage.getItem(REC_KEY)||"[]");
+  const key=(m.patientId||m.name||"").trim();
+  const same=recs.filter(r=>((r.data.meta.patientId||r.data.meta.name||"").trim())===key&&key!=="");
+  same.sort((a,b)=>String(a.data.meta.visitDate||a.savedAt).localeCompare(String(b.data.meta.visitDate||b.savedAt)));
+  h+='<h3>历次随访趋势</h3>';
+  if(same.length===0){h+='<div class="empty">暂无同患者的历史记录。保存本次随访后，再次随访即可查看趋势对比。</div>';}
+  else{
+    h+='<table><thead><tr><th>日期</th><th>疼痛程度</th><th>PRI</th><th>PPI</th><th>PSQI</th><th>HADS-A</th><th>HADS-D</th><th>SF-36 PCS/MCS</th></tr></thead><tbody>';
+    same.forEach(r=>{
+      const x=r.scores;let pv2=x.painInstrument==="VAS"?(x.vas/10).toFixed(1):x.nrs;
+      h+='<tr><td>'+esc(r.data.meta.visitDate||r.savedAt.slice(0,10))+'</td><td>'+(pv2==null?"—":pv2)+'</td><td>'+x.pri+'</td><td>'+(x.ppi==null?"—":x.ppi)+'</td><td>'+(x.psqi.total==null?"—":x.psqi.total)+'</td><td>'+x.hadsA+'</td><td>'+x.hadsD+'</td><td>'+(x.pcs==null?"—":x.pcs)+'/'+(x.mcs==null?"—":x.mcs)+'</td></tr>';
+    });
+    const curPain=s.painInstrument==="VAS"?s.vas/10:s.nrs;
+    h+='<tr style="background:var(--primary-soft);font-weight:700"><td>当前（未保存）</td><td>'+(curPain==null?"—":curPain)+'</td><td>'+s.pri+'</td><td>'+(s.ppi==null?"—":s.ppi)+'</td><td>'+(s.psqi.total==null?"—":s.psqi.total)+'</td><td>'+s.hadsA+'</td><td>'+s.hadsD+'</td><td>'+(s.pcs==null?"—":s.pcs)+'/'+(s.mcs==null?"—":s.mcs)+'</td></tr>';
+    h+='</tbody></table>';
+    const series={
+      pain:same.map(r=>r.scores.painInstrument==="VAS"?r.scores.vas/10:r.scores.nrs).filter(v=>v!=null).concat(curPain==null?[]:[curPain]),
+      psqi:same.map(r=>r.scores.psqi.total).filter(v=>v!=null).concat(s.psqi.total==null?[]:[s.psqi.total]),
+      ha:same.map(r=>r.scores.hadsA).filter(v=>v!=null).concat(s.hadsA==null?[]:[s.hadsA]),
+      hd:same.map(r=>r.scores.hadsD).filter(v=>v!=null).concat(s.hadsD==null?[]:[s.hadsD])
+    };
+    h+='<div class="charts" style="margin-top:12px">'+
+      lineChart(series.pain,10,"#b91c1c","疼痛程度趋势（换算 0-10）")+
+      lineChart(series.psqi,21,"#0f766e","PSQI 睡眠质量趋势")+
+      lineChart(series.ha,21,"#2563eb","HADS 焦虑趋势")+
+      lineChart(series.hd,21,"#7c3aed","HADS 抑郁趋势")+
+      radarChart(Object.values(s.sf36),same.length?Object.values(same[same.length-1].scores.sf36):null)+
+      '</div>';
+  }
+  document.getElementById("reportBody").innerHTML=h;
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("change",e=>{
+  const t=e.target,n=t.name;if(!n)return;
+  if(n==="painInstrument"){state.painInstrument=t.value;togglePain();autosave();return;}
+  if(n.startsWith("meta_")){state.meta[n.slice(5)]=t.value;autosave();return;}
+  if(n==="nrs"){state.nrs=+t.value;autosave();return;}
+  if(n==="ppi"){state.ppi=+t.value;autosave();return;}
+  if(n.startsWith("mpq_")){state.sfmpq[n.slice(4)]=+t.value;autosave();return;}
+  if(n.startsWith("psqi_")){state.psqi[n.slice(5)]=t.value;autosave();return;}
+  if(n.startsWith("hads_")){state.hads[n.slice(5)]=+t.value;autosave();return;}
+  if(n.startsWith("sf36_")){state.sf36[n.slice(5)]=+t.value;autosave();return;}
+});
+document.addEventListener("input",e=>{
+  const n=e.target.name;if(!n||!n.startsWith("psqi_"))return;
+  state.psqi[n.slice(5)]=e.target.value;autosave();
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.step){go(b.dataset.step);return;}
+  if(b.dataset.next){go(b.dataset.next);return;}
+  if(b.dataset.prev){go(b.dataset.prev);return;}
+  if(b.dataset.mode){state.mode=b.dataset.mode;setupMode();autosave();return;}
+});
+document.getElementById("btnDraft").onclick=()=>{
+  if(!confirm("确定清空当前草稿吗？已保存的历史随访记录不会删除。"))return;
+  state=freshState();localStorage.removeItem(DRAFT_KEY);buildUI();togglePain();go("basic");toast("草稿已清空");
+};
+document.getElementById("btnHistory").onclick=()=>{
+  const recs=JSON.parse(localStorage.getItem(REC_KEY)||"[]");
+  if(!recs.length){alert("暂无历史随访记录。请在随访报告页面点击“保存本次随访”。");return;}
+  const lines=recs.map((r,i)=>(i+1)+". "+(r.data.meta.visitDate||r.savedAt.slice(0,10))+"　"+(r.data.meta.name||"未命名")+"　"+(r.data.meta.patientId||"")+"　"+r.savedAt.slice(0,16));
+  const pick=prompt("输入要载入的记录序号（1-"+recs.length+"），取消则仅查看列表：\n\n"+lines.join("\n"));
+  if(pick==null||pick==="")return;
+  const idx=+pick-1;if(!recs[idx]){alert("序号无效");return;}
+  if(recs[idx].entryType==="batch"){
+    alert("该记录为后台管理批量摘要录入，没有逐条量表数据，不能在详细表单中编辑。请到“后台管理 → 记录列表”中编辑。");
+    return;
+  }
+  if(!confirm("载入该记录将覆盖当前草稿，确定继续吗？"))return;
+  state=Object.assign(freshState(),JSON.parse(JSON.stringify(recs[idx].data)));normalizeMeta();buildUI();togglePain();go("report");toast("已载入历史记录");
+};
+document.getElementById("btnReport").onclick=()=>go("report");
+document.getElementById("btnSave").onclick=()=>{
+  const recs=JSON.parse(localStorage.getItem(REC_KEY)||"[]");
+  recs.push({id:Date.now(),savedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(state)),scores:calcScores()});
+  localStorage.setItem(REC_KEY,JSON.stringify(recs));
+  localStorage.setItem(DRAFT_KEY,JSON.stringify(state));
+  updateProgress();renderReport();toast("本次随访已保存");
+};
+document.getElementById("btnPrint").onclick=()=>window.print();
+document.getElementById("btnExport").onclick=()=>{
+  const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),data:state,scores:calcScores()},null,2)],{type:"application/json;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="疼痛随访_"+(state.meta.patientId||state.meta.name||"记录")+"_"+(state.meta.visitDate||"")+".json";
+  a.click();URL.revokeObjectURL(a.href);toast("已导出 JSON");
+};
+
+/* ---------- 后台管理 ---------- */
+const ADMIN_COLS = [
+  {k:"patientId",l:"患者编号*",t:"text",w:110},
+  {k:"name",l:"姓名*",t:"text",w:90},
+  {k:"age",l:"年龄",t:"number",w:62},
+  {k:"sex",l:"性别",t:"text",w:52},
+  {k:"visitDate",l:"随访日期*",t:"date",w:115},
+  {k:"point",l:"随访时点",t:"text",w:105},
+  {k:"disease",l:"疾病名称",t:"text",w:120},
+  {k:"side",l:"侧别",t:"select",w:80,o:["","左侧","右侧","双侧","中线/中央","不适用"]},
+  {k:"segment",l:"神经节段",t:"text",w:100},
+  {k:"treatment",l:"治疗名称",t:"text",w:120},
+  {k:"treatmentDate",l:"治疗时间",t:"date",w:115},
+  {k:"nrs",l:"NRS",t:"number",w:55},
+  {k:"vas",l:"VAS",t:"number",w:55},
+  {k:"sensory",l:"MPQ感觉",t:"number",w:75},
+  {k:"affective",l:"MPQ情感",t:"number",w:75},
+  {k:"ppi",l:"PPI",t:"number",w:50},
+  {k:"psqi",l:"PSQI总分",t:"number",w:80},
+  {k:"hadsA",l:"HADS-A",t:"number",w:70},
+  {k:"hadsD",l:"HADS-D",t:"number",w:70},
+  {k:"PF",l:"SF-PF",t:"number",w:60},
+  {k:"RP",l:"SF-RP",t:"number",w:60},
+  {k:"BP",l:"SF-BP",t:"number",w:60},
+  {k:"GH",l:"SF-GH",t:"number",w:60},
+  {k:"VT",l:"SF-VT",t:"number",w:60},
+  {k:"SF",l:"SF-SF",t:"number",w:60},
+  {k:"RE",l:"SF-RE",t:"number",w:60},
+  {k:"MH",l:"SF-MH",t:"number",w:60},
+  {k:"note",l:"备注",t:"text",w:150}
+];
+const SF_KEY_MAP={"PF":"PF 生理功能","RP":"RP 生理职能","BP":"BP 躯体疼痛","GH":"GH 总体健康","VT":"VT 活力","SF":"SF 社会功能","RE":"RE 情感职能","MH":"MH 精神健康"};
+let batchRows=[];
+let csvParsed=[];
+
+function newRow(vals){
+  const r={_id:Math.random().toString(36).slice(2)};
+  ADMIN_COLS.forEach(c=>r[c.k]="");
+  if(vals)Object.keys(vals).forEach(k=>{if(k in r)r[k]=vals[k];});
+  return r;
+}
+function loadRecs(){try{return JSON.parse(localStorage.getItem(REC_KEY)||"[]");}catch(e){return [];}}
+function saveRecs(r){localStorage.setItem(REC_KEY,JSON.stringify(r));}
+function numOrNull(v){return v===""||v==null||isNaN(Number(v))?null:Number(v);}
+function showAdmin(){
+  document.getElementById("appView").style.display="none";
+  document.getElementById("adminView").classList.add("active");
+  if(!batchRows.length)batchRows=[newRow(),newRow(),newRow()];
+  renderAdmin();window.scrollTo({top:0,behavior:"smooth"});
+}
+function showApp(){
+  document.getElementById("adminView").classList.remove("active");
+  document.getElementById("appView").style.display="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderAdmin(){renderStats();renderList();renderBatch();updateProgress();}
+function renderStats(){
+  const recs=loadRecs();
+  const patients=new Set(recs.map(r=>(r.data&&r.data.meta&&(r.data.meta.patientId||r.data.meta.name)||"")).filter(Boolean));
+  const pain=recs.filter(r=>{const s=r.scores||{};const v=s.painInstrument==="VAS"?(s.vas||0)/10:s.nrs;return v!=null&&v>=7;}).length;
+  const sleep=recs.filter(r=>r.scores&&r.scores.psqi&&r.scores.psqi.total>5).length;
+  const mood=recs.filter(r=>r.scores&&((r.scores.hadsA||0)>=8||(r.scores.hadsD||0)>=8)).length;
+  const dates=recs.map(r=>(r.data&&r.data.meta&&r.data.meta.visitDate)||r.savedAt.slice(0,10)).filter(Boolean).sort();
+  const cards=[["随访记录总数",recs.length],["患者数",patients.size],["重度疼痛记录",pain],["睡眠异常记录",sleep],["情绪筛查阳性",mood],["最近随访日期",dates.length?dates[dates.length-1]:"—"]];
+  document.getElementById("adminStats").innerHTML=cards.map(([l,n])=>'<div class="stat-card"><div class="n">'+esc(n)+'</div><div class="l">'+l+'</div></div>').join("");
+}
+function filteredRecs(){
+  const q=(document.getElementById("fltSearch").value||"").trim().toLowerCase();
+  const flag=document.getElementById("fltFlag").value,src=document.getElementById("fltSource").value;
+  return loadRecs().slice().reverse().filter(r=>{
+    const meta=(r.data&&r.data.meta)||{};
+    if(q&&![meta.patientId,meta.name,meta.point,meta.diagnosis,meta.disease,meta.side,meta.segment,meta.treatment].some(v=>String(v||"").toLowerCase().includes(q)))return false;
+    if(src&&(r.entryType||"form")!==src)return false;
+    const s=r.scores||{};
+    if(flag==="pain"){const v=s.painInstrument==="VAS"?(s.vas||0)/10:s.nrs;if(!(v!=null&&v>=7))return false;}
+    if(flag==="sleep"&&!(s.psqi&&s.psqi.total>5))return false;
+    if(flag==="mood"&&!((s.hadsA||0)>=8||(s.hadsD||0)>=8))return false;
+    return true;
+  });
+}
+function renderList(){
+  const recs=filteredRecs();
+  document.getElementById("listCount").textContent="显示 "+recs.length+" 条 / 共 "+loadRecs().length+" 条";
+  const head=["随访日期","患者编号","姓名","性别","年龄","疾病名称","侧别","治疗名称","时点","NRS/VAS","PRI","PPI","PSQI","HADS-A/D","SF-PF/BP","来源","操作"];
+  let h="<thead><tr>"+head.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>";
+  recs.forEach(r=>{
+    const m=(r.data&&r.data.meta)||{},s=r.scores||{};
+    const pv=s.painInstrument==="VAS"?s.vas+"(VAS)":(s.nrs==null?"—":s.nrs);
+    h+="<tr><td>"+esc(m.visitDate||r.savedAt.slice(0,10))+"</td><td>"+esc(m.patientId||"—")+"</td><td>"+esc(m.name||"—")+"</td><td>"+esc(m.sex||"—")+"</td><td>"+esc(m.age||"—")+"</td><td>"+esc(m.disease||m.diagnosis||"—")+"</td><td>"+esc(m.side||"—")+"</td><td>"+esc(m.treatment||"—")+"</td><td>"+esc(m.point||"—")+"</td>"+
+      "<td>"+esc(pv)+"</td><td>"+(s.pri==null?"—":s.pri)+"</td><td>"+(s.ppi==null?"—":s.ppi)+"</td><td>"+(s.psqi&&s.psqi.total!=null?s.psqi.total:"—")+"</td><td>"+(s.hadsA==null?"—":s.hadsA)+"/"+(s.hadsD==null?"—":s.hadsD)+"</td>"+
+      "<td>"+(s.sf36?(s.sf36["PF 生理功能"]==null?"—":s.sf36["PF 生理功能"])+"/"+(s.sf36["BP 躯体疼痛"]==null?"—":s.sf36["BP 躯体疼痛"]):"—")+"</td>"+
+      "<td>"+(r.entryType==="batch"?"批量":"完整")+"</td>"+
+      '<td><div class="row-actions"><button class="btn sm" data-act="view" data-id="'+r.id+'">查看</button><button class="btn sm" data-act="edit" data-id="'+r.id+'">编辑</button><button class="btn sm" data-act="del" data-id="'+r.id+'">删除</button></div></td></tr>';
+  });
+  document.getElementById("recordTable").innerHTML=h+"</tbody>";
+}
+function renderBatch(){
+  let h="<thead><tr><th style='min-width:36px'>#</th>"+ADMIN_COLS.map(c=>'<th style="min-width:'+c.w+'px">'+c.l+"</th>").join("")+'<th style="min-width:40px"></th></tr></thead><tbody>';
+  batchRows.forEach((r,i)=>{
+    const cells=ADMIN_COLS.map(c=>{
+      const attrs='data-row="'+i+'" data-col="'+c.k+'"';
+      const ctl=c.t==="select"
+        ? '<select '+attrs+'>'+c.o.map(o=>'<option value="'+esc(o)+'" '+(r[c.k]===o?"selected":"")+'>'+esc(o||"—")+'</option>').join("")+'</select>'
+        : '<input type="'+c.t+'" '+attrs+' value="'+esc(r[c.k]==null?"":r[c.k])+'">';
+      return '<td>'+ctl+'</td>';
+    }).join("");
+    h+="<tr><td>"+(i+1)+"</td>"+cells+'<td><button class="btn sm" data-rowdel="'+i+'">×</button></td></tr>';
+  });
+  document.getElementById("batchTable").innerHTML=h+"</tbody>";
+  document.getElementById("batchCount").textContent="共 "+batchRows.length+" 行待保存";
+}
+function buildScoresFromRow(r){
+  const nrs=numOrNull(r.nrs),vas=numOrNull(r.vas),sens=numOrNull(r.sensory),aff=numOrNull(r.affective);
+  const sf={};Object.keys(SF_KEY_MAP).forEach(k=>sf[SF_KEY_MAP[k]]=numOrNull(r[k]));
+  const pcs=avg([sf["PF 生理功能"],sf["RP 生理职能"],sf["BP 躯体疼痛"],sf["GH 总体健康"]]);
+  const mcs=avg([sf["VT 活力"],sf["SF 社会功能"],sf["RE 情感职能"],sf["MH 精神健康"]]);
+  return {
+    nrs,vas,painInstrument:vas!=null?(nrs!=null?"BOTH":"VAS"):"NRS",
+    sensory:sens,affective:aff,pri:(sens||0)+(aff||0),ppi:numOrNull(r.ppi),
+    psqi:{comps:[null,null,null,null,null,null,null],total:numOrNull(r.psqi),eff:null},
+    hadsA:numOrNull(r.hadsA),hadsD:numOrNull(r.hadsD),sf36:sf,pcs,mcs
+  };
+}
+function saveBatch(){
+  const errs=[];
+  batchRows.forEach((r,i)=>{
+    if(!String(r.patientId||"").trim()&&!String(r.name||"").trim())errs.push("第 "+(i+1)+" 行：编号或姓名至少填一项");
+    if(!r.visitDate)errs.push("第 "+(i+1)+" 行：随访日期必填");
+    ["nrs","vas","sensory","affective","ppi","psqi","hadsA","hadsD"].concat(Object.keys(SF_KEY_MAP)).forEach(k=>{
+      const v=r[k];if(v!==""&&v!=null&&isNaN(Number(v)))errs.push("第 "+(i+1)+" 行："+k+" 不是数字");
+    });
+  });
+  if(errs.length){alert("请先修正以下问题：\n\n"+errs.slice(0,12).join("\n")+(errs.length>12?"\n…":""));return;}
+  const recs=loadRecs();
+  batchRows.forEach(r=>{
+    const meta={patientId:String(r.patientId||"").trim(),name:String(r.name||"").trim(),age:r.age||"",sex:r.sex||"",visitDate:r.visitDate,point:r.point||"",disease:r.disease||"",side:r.side||"",segment:r.segment||"",treatment:r.treatment||"",treatmentDate:r.treatmentDate||"",evaluator:""};
+    const rec={id:r._editId||Date.now()+Math.random(),savedAt:new Date().toISOString(),entryType:"batch",data:{meta,mode:"clinician",batch:true,note:r.note||""},scores:buildScoresFromRow(r)};
+    if(r._editId){const idx=recs.findIndex(x=>x.id===r._editId);if(idx>=0){recs[idx]=rec;return;}}
+    recs.push(rec);
+  });
+  saveRecs(recs);
+  batchRows=[newRow(),newRow(),newRow()];
+  renderAdmin();toast("已保存，当前共 "+recs.length+" 条记录");
+}
+function viewRecord(id){
+  const r=loadRecs().find(x=>x.id===id);if(!r)return;
+  const m=(r.data&&r.data.meta)||{},s=r.scores||{};
+  let h='<div style="display:flex;justify-content:space-between"><h3 style="margin:0">随访记录详情</h3><button class="btn sm" onclick="document.getElementById(\'recordModal\').classList.remove(\'show\')">关闭</button></div>';
+  const mi=[m.sex&&m.sex!=="未填写"?esc(m.sex):"",m.age?esc(m.age)+" 岁":"",m.disease||m.diagnosis?"疾病："+esc(m.disease||m.diagnosis):"",m.side&&m.side!=="未填写"?"侧别："+esc(m.side):"",m.segment?"节段："+esc(m.segment):"",m.treatment?"治疗："+esc(m.treatment):"",m.treatmentDate?"治疗时间："+esc(m.treatmentDate):"",m.point?esc(m.point):""].filter(Boolean);
+  h+='<p class="sub">'+esc(m.patientId||"—")+"　"+esc(m.name||"—")+"　"+mi.join("　")+"　随访日期："+esc(m.visitDate||r.savedAt.slice(0,10))+"</p>";
+  if(r.data&&r.data.note)h+='<div class="advice">'+esc(r.data.note)+"</div>";
+  const items=[
+    ["疼痛程度",s.painInstrument==="VAS"?"VAS "+s.vas:(s.nrs==null?"—":s.nrs+" /10")],
+    ["SF-MPQ","PRI "+(s.pri==null?"—":s.pri)+"（感觉 "+(s.sensory==null?"—":s.sensory)+" / 情感 "+(s.affective==null?"—":s.affective)+"） / PPI "+(s.ppi==null?"—":s.ppi)],
+    ["PSQI",s.psqi&&s.psqi.total!=null?s.psqi.total+" / 21":"—"],
+    ["HADS","焦虑 "+(s.hadsA==null?"—":s.hadsA)+" / 抑郁 "+(s.hadsD==null?"—":s.hadsD)],
+    ["SF-36",s.sf36?Object.entries(s.sf36).map(([k,v])=>k.split(" ")[0]+" "+(v==null?"—":v)).join(" · "):"—"],
+    ["记录来源",r.entryType==="batch"?"批量录入":"完整表单"],
+    ["保存时间",r.savedAt]
+  ];
+  h+="<table><tbody>"+items.map(([k,v])=>"<tr><th style='text-align:left'>"+k+"</th><td style='text-align:left'>"+esc(v)+"</td></tr>").join("")+"</tbody></table>";
+  document.getElementById("recordModalBody").innerHTML=h;
+  document.getElementById("recordModal").classList.add("show");
+}
+function editRecord(id){
+  const r=loadRecs().find(x=>x.id===id);if(!r)return;
+  const m=(r.data&&r.data.meta)||{},s=r.scores||{};
+  const row=newRow({
+    _editId:id,patientId:m.patientId||"",name:m.name||"",age:m.age||"",sex:m.sex||"",
+    visitDate:m.visitDate||"",point:m.point||"",disease:m.disease||m.diagnosis||"",side:m.side||"",segment:m.segment||"",
+    treatment:m.treatment||"",treatmentDate:m.treatmentDate||"",nrs:s.nrs==null?"":s.nrs,vas:s.vas==null?"":s.vas,
+    sensory:s.sensory==null?"":s.sensory,affective:s.affective==null?"":s.affective,ppi:s.ppi==null?"":s.ppi,
+    psqi:s.psqi&&s.psqi.total!=null?s.psqi.total:"",hadsA:s.hadsA==null?"":s.hadsA,hadsD:s.hadsD==null?"":s.hadsD
+  });
+  Object.keys(SF_KEY_MAP).forEach(k=>{row[k]=s.sf36&&s.sf36[SF_KEY_MAP[k]]!=null?s.sf36[SF_KEY_MAP[k]]:"";});
+  row.note=(r.data&&r.data.note)||"";
+  batchRows=[row];
+  switchPane("batch");renderBatch();toast("已载入该记录，修改后点击“保存批量录入”");
+}
+function switchPane(name){
+  document.querySelectorAll("#adminTabs button").forEach(b=>b.classList.toggle("active",b.dataset.pane===name));
+  document.querySelectorAll(".admin-pane").forEach(p=>p.classList.toggle("active",p.id==="pane-"+name));
+}
+function parseCSV(text){
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(cell);cell="";}
+    else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell="";}
+    else if(c!=='\r')cell+=c;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row);}
+  return rows.filter(r=>r.some(x=>String(x).trim()!==""));
+}
+function aliasesFor(c){
+  const extra=({
+    patientId:["患者编号","编号"],name:["姓名"],sex:["性别"],age:["年龄"],visitDate:["随访日期","日期"],point:["随访时点","时点"],
+    disease:["疾病名称","疾病","诊断","diagnosis"],side:["侧别"],segment:["神经节段","累及神经节段"],treatment:["治疗名称","治疗","治疗方案"],treatmentDate:["治疗时间","治疗日期"],
+    nrs:["NRS"],vas:["VAS"],sensory:["MPQ感觉","感觉"],affective:["MPQ情感","情感"],ppi:["PPI"],
+    psqi:["PSQI总分","PSQI"],hadsA:["HADS-A","HADS_A","焦虑"],hadsD:["HADS-D","HADS_D","抑郁"],note:["备注"]
+  })[c.k]||[];
+  return [c.l.replace("*",""),c.k].concat(extra);
+}
+function csvToRows(rows){
+  if(!rows.length)return [];
+  const head=rows[0].map(x=>String(x).trim());
+  const hasHeader=ADMIN_COLS.some(c=>aliasesFor(c).some(a=>head.includes(a)));
+  const map={};
+  if(hasHeader){
+    ADMIN_COLS.forEach(c=>{
+      const idx=head.findIndex(h=>aliasesFor(c).includes(h));
+      if(idx>=0)map[c.k]=idx;
+    });
+  }else{
+    ADMIN_COLS.forEach((c,i)=>map[c.k]=i);
+  }
+  const start=hasHeader?1:0;
+  return rows.slice(start).map(cells=>{
+    const r=newRow();
+    ADMIN_COLS.forEach(c=>{const i=map[c.k];if(i!=null)r[c.k]=String(cells[i]==null?"":cells[i]).trim();});
+    return r;
+  });
+}
+function headerIsTemplate(head){
+  return ADMIN_COLS.some(c=>head.includes(c.l.replace("*",""))||head.includes(c.k));
+}
+function downloadTemplate(){
+  const head=ADMIN_COLS.map(c=>c.l.replace("*","")).join(",");
+  const example=ADMIN_COLS.map(c=>c.k==="visitDate"?"2026-12-06":c.k==="name"?"示例患者":c.k==="patientId"?"P001":"").join(",");
+  const blob=new Blob(["\ufeff"+head+"\n"+example+"\n"],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="疼痛随访批量录入模板.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function renderCsvPreview(){
+  const el=document.getElementById("csvPreview");
+  if(!csvParsed.length){el.innerHTML='<div class="empty">尚未解析出数据。</div>';return;}
+  const max=Math.min(csvParsed.length,6);
+  let h="<table><thead><tr>"+csvParsed[0].map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead><tbody>";
+  csvParsed.slice(1,max).forEach(r=>{h+="<tr>"+csvParsed[0].map((_,i)=>"<td>"+esc(r[i]||"")+"</td>").join("")+"</tr>";});
+  el.innerHTML=h+"</tbody></table><div class='sub' style='margin-top:6px'>共解析 "+csvParsed.length+" 行（含表头），上方仅预览前 "+max+" 行。</div>";
+}
+document.getElementById("btnAdmin").onclick=showAdmin;
+document.getElementById("btnBackApp").onclick=showApp;
+document.getElementById("adminTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.pane)switchPane(b.dataset.pane);});
+document.getElementById("btnAddRow").onclick=()=>{batchRows.push(newRow());renderBatch();};
+document.getElementById("btnClearRows").onclick=()=>{if(confirm("清空当前批量表格？")){batchRows=[newRow()];renderBatch();}};
+document.getElementById("batchTable").addEventListener("input",e=>{const i=e.target.dataset.row,k=e.target.dataset.col;if(i==null||!k)return;batchRows[+i][k]=e.target.value;});
+document.getElementById("batchTable").addEventListener("click",e=>{const b=e.target.closest("button[data-rowdel]");if(!b)return;batchRows.splice(+b.dataset.rowdel,1);if(!batchRows.length)batchRows=[newRow()];renderBatch();});
+document.getElementById("btnBatchSave").onclick=saveBatch;
+document.getElementById("btnTemplate").onclick=downloadTemplate;
+document.getElementById("recordTable").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;
+  const id=+b.dataset.id,act=b.dataset.act;
+  if(act==="view")viewRecord(id);
+  if(act==="edit")editRecord(id);
+  if(act==="del"){if(confirm("确定删除该随访记录吗？")){saveRecs(loadRecs().filter(x=>x.id!==id));renderAdmin();toast("已删除");}}
+});
+["fltSearch","fltFlag","fltSource"].forEach(id=>document.getElementById(id).addEventListener("input",renderList));
+document.getElementById("recordModal").addEventListener("click",e=>{if(e.target.id==="recordModal")e.currentTarget.classList.remove("show");});
+document.getElementById("csvFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();rd.onload=()=>{document.getElementById("csvText").value=rd.result;csvParsed=parseCSV(rd.result);renderCsvPreview();};rd.readAsText(f,"UTF-8");
+});
+document.getElementById("btnParseCsv").onclick=()=>{csvParsed=parseCSV(document.getElementById("csvText").value);renderCsvPreview();};
+document.getElementById("btnCsvToBatch").onclick=()=>{
+  if(!csvParsed.length){alert("请先解析 CSV");return;}
+  batchRows=csvToRows(csvParsed);renderBatch();switchPane("batch");toast("已填入 "+batchRows.length+" 行，请核对后保存");
+};
+
+/* ---------- 导出 Excel（CSV，Excel 可直接打开） ---------- */
+function csvCell(v){
+  if(v==null)v="";
+  const s=String(v);
+  return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function downloadCSV(filename,rows){
+  const csv="\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();URL.revokeObjectURL(a.href);
+}
+const EXPORT_BASE=["记录ID","保存时间","随访日期","患者编号","姓名","性别","年龄","疾病名称","侧别","累及神经节段","治疗名称","治疗时间","随访时点","评估者","记录来源"];
+function exportBaseRow(r){
+  const m=(r.data&&r.data.meta)||{};
+  return [r.id,r.savedAt,m.visitDate||"",m.patientId||"",m.name||"",m.sex||"",m.age||"",m.disease||m.diagnosis||"",m.side||"",m.segment||"",m.treatment||"",m.treatmentDate||"",m.point||"",m.evaluator||"",r.entryType==="batch"?"批量录入":"完整表单"];
+}
+function exportSummary(){
+  const head=EXPORT_BASE.concat([
+    "疼痛量表","NRS","VAS","MPQ感觉","MPQ情感","PRI","PPI",
+    "PSQI-主观质量","PSQI-入睡时间","PSQI-睡眠时间","PSQI-睡眠效率","PSQI-睡眠障碍","PSQI-催眠药物","PSQI-日间功能","PSQI总分","睡眠效率(%)",
+    "HADS-A","HADS-D",
+    "SF36-PF","SF36-RP","SF36-BP","SF36-GH","SF36-VT","SF36-SF","SF36-RE","SF36-MH","SF36-PCS","SF36-MCS","备注"
+  ]);
+  const rows=[head];
+  loadRecs().forEach(r=>{
+    const s=r.scores||{},c=(s.psqi&&s.psqi.comps)||[],sf=s.sf36||{};
+    rows.push(exportBaseRow(r).concat([
+      s.painInstrument||"",s.nrs,s.vas,s.sensory,s.affective,s.pri,s.ppi,
+      c[0],c[1],c[2],c[3],c[4],c[5],c[6],s.psqi?s.psqi.total:null,s.psqi?s.psqi.eff:null,
+      s.hadsA,s.hadsD,
+      ...Object.keys(SF_KEY_MAP).map(k=>sf[SF_KEY_MAP[k]]),
+      s.pcs,s.mcs,(r.data&&r.data.note)||""
+    ]));
+  });
+  downloadCSV("疼痛随访_汇总_"+new Date().toISOString().slice(0,10)+".csv",rows);
+  toast("已导出 "+rows.length+" 行（含表头）");
+}
+function exportDetail(){
+  const dist=["入睡困难","夜间易醒早醒","夜间去厕所","呼吸不畅","咳嗽鼾声","感觉冷","感觉热","做噩梦","疼痛不适","其他事情"];
+  const head=EXPORT_BASE.concat(
+    sfmpqSensory.map((t,i)=>"MPQ-感觉-"+(i+1)+"-"+t),
+    sfmpqAffective.map((t,i)=>"MPQ-情感-"+(i+1)+"-"+t),
+    ["PSQI-1上床时间","PSQI-2入睡分钟","PSQI-3起床时间","PSQI-4睡眠小时"].concat(dist.map((t,i)=>"PSQI-5"+String.fromCharCode(97+i)+"-"+t)),
+    ["PSQI-6主观质量","PSQI-7催眠药","PSQI-8困倦","PSQI-9精力不足","PSQI-10同住影响"],
+    hadsItems.map(i=>"HADS-"+i.id+"-"+(i.s==="A"?"焦虑":"抑郁")),
+    sf36Items.map(i=>"SF36-"+i.id)
+  );
+  const rows=[head];
+  loadRecs().forEach(r=>{
+    const d=r.data||{},mp=d.sfmpq||{},p=d.psqi||{},hd=d.hads||{},sf=d.sf36||{};
+    rows.push(exportBaseRow(r).concat(
+      sfmpqSensory.map((_,i)=>mp["s"+i]),
+      sfmpqAffective.map((_,i)=>mp["a"+i]),
+      [p.t1,p.lat,p.t3,p.dur],
+      dist.map((_,i)=>p["5"+String.fromCharCode(97+i)]),
+      [p["6"],p["7"],p["8"],p["9"],p["10"]],
+      hadsItems.map(i=>hd[i.id]),
+      sf36Items.map(i=>sf[i.id])
+    ));
+  });
+  downloadCSV("疼痛随访_逐条明细_"+new Date().toISOString().slice(0,10)+".csv",rows);
+  toast("已导出逐条明细 "+rows.length+" 行（含表头）");
+}
+document.getElementById("btnExportSummary").onclick=exportSummary;
+document.getElementById("btnExportDetail").onclick=exportDetail;
+document.getElementById("btnExportExcel").onclick=exportSummary;
+
+/* ---------- 启动 ---------- */
+(function init(){
+  try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(d&&typeof d==="object")state=Object.assign(freshState(),d);}catch(e){}
+  normalizeMeta();buildUI();togglePain();go("basic");
+  batchRows=[newRow(),newRow(),newRow()];renderAdmin();
+})();
+</script>
+</body>
+</html>
